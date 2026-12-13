@@ -42,13 +42,15 @@ import deltaforge_adbc as df
 conn = df.connect(
     control_plane="https://control.example.com",
     token="df_pat_...",                    # personal access token
-    compute="https://compute.example.com", # optional; auto-selected if omitted
 )
 ```
 
 Parameters also fall back to environment variables:
-`DELTAFORGE_CONTROL_PLANE_URL`, `DELTAFORGE_SESSION_TOKEN`,
-`DELTAFORGE_COMPUTE_URL`.
+`DELTAFORGE_CONTROL_PLANE_URL`, `DELTAFORGE_SESSION_TOKEN`.
+
+The connection talks to the control plane only: it signs in there and posts
+every query and write there, and the control plane chooses the compute node
+that runs each one. There is no compute address to give.
 
 ## Read
 
@@ -91,7 +93,7 @@ When loading the shared library directly, set these database options:
 | `entrypoint` | `AdbcDriverInit` |
 | `uri` | control-plane URL |
 | `adbc.deltaforge.session_token` | session token / PAT (`df_...` / `df_pat_...`) |
-| `adbc.deltaforge.compute_url` | optional compute-node URL |
+| `adbc.deltaforge.compute_url`, `adbc.deltaforge.compute_node` | accepted and ignored (the driver logs a warning); earlier versions used them to name a compute address or pin a node |
 
 Bulk writes use `cursor.adbc_ingest(table, batch, mode=...)`; `upsert`,
 idempotency keys, and landing options ride on the `df.ingest.*` statement

@@ -16,7 +16,6 @@
 //   DELTAFORGE_ADBC_PATH         path to libdeltaforge_adbc.so / .dll
 //   DELTAFORGE_SESSION_TOKEN     df_... or df_pat_...
 //   DELTAFORGE_CONTROL_PLANE_URL default http://localhost:3000
-//   DELTAFORGE_COMPUTE_URL       optional pinned compute URL
 //   DELTAFORGE_INGEST_TARGET     qualified target table
 //
 // Exit codes: 0 PASS, 1 FAIL, 77 SKIP
@@ -39,8 +38,6 @@ internal static class Program
             ?? throw new InvalidOperationException("DELTAFORGE_SESSION_TOKEN not set");
     private static string ControlPlaneUrl() =>
         Environment.GetEnvironmentVariable("DELTAFORGE_CONTROL_PLANE_URL") ?? "http://localhost:3000";
-    private static string? ComputeUrl() =>
-        Environment.GetEnvironmentVariable("DELTAFORGE_COMPUTE_URL");
     private static string TargetTable() =>
         Environment.GetEnvironmentVariable("DELTAFORGE_INGEST_TARGET")
             ?? "test.retail.df_ingest_smoke_adbc_dotnet";
@@ -92,9 +89,6 @@ internal static class Program
             ["uri"] = ControlPlaneUrl(),
             ["adbc.deltaforge.session_token"] = token,
         };
-        var compute = ComputeUrl();
-        if (!string.IsNullOrEmpty(compute))
-            dbOptions["adbc.deltaforge.compute_url"] = compute;
 
         AdbcDatabase db;
         AdbcConnection conn;

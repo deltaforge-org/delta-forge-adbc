@@ -53,7 +53,6 @@ import adbc_driver_manager.dbapi as dbapi
 
 
 CP   = os.environ.get("DELTAFORGE_CONTROL_PLANE_URL", "http://172.29.80.1:3000")
-COMP = os.environ.get("DELTAFORGE_COMPUTE_URL",       "http://172.29.80.1:3031")
 PAT  = os.environ.get("DELTAFORGE_SESSION_TOKEN")
 ADBC = os.environ.get("DELTAFORGE_ADBC_PATH")
 ZONE = os.environ.get("DELTAFORGE_STABILITY_ZONE",   "test")
@@ -73,15 +72,49 @@ if not ADBC or not PAT:
 # Helpers
 # ----------------------------------------------------------------------------
 
+def _stream_error(body):
+    """The first ERROR frame of a statement's answer, as a dict, or None.
+
+    A statement's response begins before the statement runs (the control
+    plane answers 200 at once and sends keep-alive frames while it waits for
+    a compute node), so a failure after that point arrives as an ERROR frame
+    under a 200, not as an HTTP status. The frame's `http_status` names the
+    status the failure stands for.
+    """
+    import json
+    import struct
+    pos = 0
+    while pos + 8 <= len(body):
+        ftype, _reserved, _flags, length = struct.unpack(">BBHI", body[pos:pos + 8])
+        pos += 8
+        payload = body[pos:pos + length]
+        pos += length
+        if ftype == 0x04:  # ERROR
+            try:
+                return json.loads(payload.decode("utf-8", "replace"))
+            except ValueError:
+                return {"message": payload.decode("utf-8", "replace")}
+    return None
+
+
 def _http_sql(sql):
+    """Run one statement. Returns (status, body): the HTTP status the outcome
+    stands for (200 for success), and the answer's bytes on success or the
+    error's text on failure."""
     r = requests.post(
-        f"{COMP}/api/v1/query/stream/binary",
+        f"{CP}/api/v1/query/stream/binary",
         headers={"Authorization": f"Bearer {PAT}",
                  "Content-Type": "application/json"},
         json={"sql": sql, "include_plan": False},
         timeout=60,
     )
-    return r.status_code, r.text[:300] if r.status_code != 200 else r.content
+    if r.status_code != 200:
+        return r.status_code, r.text[:300]
+    error = _stream_error(r.content)
+    if error is not None:
+        message = error.get("message") or error.get("error") or "the statement failed"
+        return int(error.get("http_status") or 500), message[:300]
+    return 200, r.content
 
 
 def _create_table(qualified, schema_sql, partition_by=None):
@@ -107,7 +140,6 @@ def _connect():
         "entrypoint": "AdbcDriverInit",
         "uri":        CP,
         "adbc.deltaforge.session_token": PAT,
-        "adbc.deltaforge.compute_url":   COMP,
     })
 
 
@@ -338,7 +370,7 @@ def test_cancellation_via_tcp_drop():
     try:
         resp = http.urlopen(
             "POST",
-            f"{COMP}/api/v1/ingest/stream",
+            f"{CP}/api/v1/ingest/stream",
             body=body,
             headers={
                 "Authorization": f"Bearer {PAT}",

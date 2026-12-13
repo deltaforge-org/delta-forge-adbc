@@ -75,8 +75,6 @@ def _connect(driver_path, token):
         ),
         "adbc.deltaforge.session_token": token,
     }
-    if "DELTAFORGE_COMPUTE_URL" in os.environ:
-        db_kwargs["adbc.deltaforge.compute_url"] = os.environ["DELTAFORGE_COMPUTE_URL"]
     return dbapi.connect(db_kwargs=db_kwargs)
 
 
