@@ -1,10 +1,9 @@
 # DeltaForge ADBC: client tests
 
-Public-facing tests you can run against an **installed DeltaForge ADBC driver**.
-They drive the driver through the public ADBC API (`adbc_driver_manager` in
-Python, the ADBC .NET binding), exactly as your own application would, and
-verify read/write behavior end to end. Each test skips cleanly (exit 77) when it
-cannot connect, so they are safe to run in CI without a backend.
+Check that your installed DeltaForge ADBC driver can read and write from
+Python and .NET before you connect a report or deploy an application.
+The tests use the same client interfaces as your applications. An exit
+code of 77 means the connection was unavailable and the test was skipped.
 
 These tests exercise the shipped binary. They do not contain or require the
 driver's source.

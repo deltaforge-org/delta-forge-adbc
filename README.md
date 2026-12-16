@@ -1,14 +1,18 @@
 # DeltaForge ADBC Driver
 
-Arrow-native connectivity to DeltaForge. The ADBC (Arrow Database Connectivity)
-driver exposes query results as Arrow record batches end to end, with no
-row-at-a-time marshalling, so it is the fastest path for wide-column scans and
-the preferred way to write DataFrames straight into Delta tables. Power BI
-Desktop uses ADBC as its native Arrow driver class; this driver also works with
-any Apache Arrow ADBC client and from Python.
+**Make Python results available to your team through SQL and Power BI.**
 
-DeltaForge is commercial software with a free Community license (full platform,
-single node). See [deltaforge.org/pricing](https://deltaforge.org/pricing).
+DeltaForge brings Python, SQL and Power BI together on the same Delta Lake tables. Read Delta Lake or Apache Iceberg into pandas, Polars or PyArrow. Write your results back to Delta Lake so others can query them or refresh a report without waiting for a spreadsheet export.
+
+Use [scheduled pipelines](https://deltaforge.org/pipeline-workflow) to keep the source tables current. The ADBC driver connects Python and Arrow applications to DeltaForge. The [Power Query connector](https://deltaforge.org/adbc) brings those tables into Power BI Desktop.
+
+## Choose how to connect
+
+- **Power BI Desktop** users can choose DeltaForge ADBC in **Get Data** after installing the driver and Power Query connector.
+- **Python** users can install [deltaforge-adbc](https://pypi.org/project/deltaforge-adbc/) with pip. The wheel includes the driver.
+- **Other Arrow applications** can use the native driver to query Delta Lake and Apache Iceberg through DeltaForge.
+
+[Start with DeltaForge Community for free](https://deltaforge.org/install) or connect to your team's installation.
 
 ## Install
 
